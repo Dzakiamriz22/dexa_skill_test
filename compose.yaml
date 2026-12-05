@@ -1,0 +1,29 @@
+name: dexa-wfh-app
+
+services:
+  mysql:
+    image: docker.io/library/mysql:8.0
+    container_name: dexa-wfh-mysql
+    restart: unless-stopped
+    command: --default-time-zone=+07:00
+    environment:
+      TZ: Asia/Jakarta
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}
+      MYSQL_DATABASE: ${DB_NAME:-dexa_wfh_db}
+      MYSQL_USER: ${DB_USER:-dexa_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dexa_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - dexa_wfh_mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  dexa_wfh_mysql_data:
+    name: dexa_wfh_mysql_data
